@@ -34,7 +34,7 @@ namespace DrivingSchool.Forms
 				MessageBox.Show("Заполните все поля!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
 			}
 
-			var entity = Lesson.CreateEntity(0, dateTimePickerDate.Value,
+			var entity = Lesson.Create(dateTimePickerDate.Value,
 				(int)comboBoxLessonType.SelectedValue, (int)comboBoxInstructor.SelectedValue, (int)comboBoxGroup.SelectedValue);
 			_repository.Create(entity);
 

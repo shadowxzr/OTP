@@ -8,28 +8,40 @@ namespace DrivingSchool.Forms
 	public partial class PaymentAddForm : Form
 	{
 		private readonly IPaymentRepository _repository;
+		private readonly IStudentRepository _studentRepository;
 
-		public PaymentAddForm(IPaymentRepository repository)
+		public PaymentAddForm(IPaymentRepository repository, IStudentRepository studentRepository)
 		{
-			InitializeComponent(); _repository = repository;
+			InitializeComponent();
+			_repository = repository ?? throw new ArgumentNullException(nameof(repository));
+			_studentRepository = studentRepository ?? throw new ArgumentNullException(nameof(studentRepository));
+		}
+
+		private void PaymentAddForm_Load(object sender, EventArgs e)
+		{
+			// Загружаем студентов в ComboBox
+			comboBoxStudent.DataSource = _studentRepository.ReadAll();
+			comboBoxStudent.DisplayMember = "LastName";
+			comboBoxStudent.ValueMember = "Id";
 		}
 
 		private void buttonSave_Click(object sender, EventArgs e)
 		{
-			if (string.IsNullOrWhiteSpace(textBoxStudentId.Text) || numericUpDownAmount.Value <= 0)
+			if (comboBoxStudent.SelectedValue == null || numericUpDownAmount.Value <= 0)
 			{
-				MessageBox.Show("Заполните все поля и укажите сумму больше нуля!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+				MessageBox.Show("Выберите студента и укажите сумму больше нуля!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
 			}
 
-			if (!int.TryParse(textBoxStudentId.Text, out int studentId))
-			{
-				MessageBox.Show("ID студента должен быть числом!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
-			}
+			int studentId = (int)comboBoxStudent.SelectedValue;
+			decimal amount = numericUpDownAmount.Value;
+			DateTime date = dateTimePickerDate.Value;
 
-			var entity = Payment.CreateEntity(0, studentId, numericUpDownAmount.Value, dateTimePickerDate.Value);
+			var entity = Payment.Create(studentId, amount, date);
 			_repository.Create(entity);
 
-			DialogResult = DialogResult.OK; Close();
+			DialogResult = DialogResult.OK;
+			Close();
 		}
 	}
 }

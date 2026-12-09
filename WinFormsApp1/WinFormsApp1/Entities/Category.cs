@@ -1,20 +1,22 @@
-﻿namespace DrivingSchool.Entities
+﻿using DrivingSchool.Entities;
+using DrivingSchool.Entities.Enums.Entities.Enums;
+
+public class Category
 {
-	public class Category
+	public int Id { get; private set; }
+	public CategoryType Type { get; private set; }
+
+	public ICollection<StudyGroup> StudyGroups { get; private set; } = new List<StudyGroup>();
+
+	protected Category() { }
+
+	public static Category Create(CategoryType type)
 	{
-		public int Id { get; private set; }
-		public string Name { get; private set; } = string.Empty;
+		return new Category { Type = type };
+	}
 
-		public static Category CreateEntity(int id, string name)
-		{
-			return new Category
-			{
-				Id = id,
-				Name = name ?? string.Empty
-			};
-		}
-		protected Category() { }
-
-		public ICollection<StudyGroup> StudyGroups { get; private set; } = new List<StudyGroup>();
+	public void Update(CategoryType type)
+	{
+		Type = type;
 	}
 }

@@ -43,8 +43,7 @@ namespace DrivingSchool.Forms
 				MessageBox.Show("Выберите хотя бы один тип экзамена!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
 			}
 
-			var entity = Exam.CreateEntity(0, studentId, dateTimePickerDate.Value, examType, (int)numericUpDownGrade.Value);
-			_repository.Create(entity);
+			var entity = Exam.Create(studentId, dateTimePickerDate.Value, examType, (int)numericUpDownGrade.Value); _repository.Create(entity);
 
 			DialogResult = DialogResult.OK; Close();
 		}

@@ -14,8 +14,8 @@ namespace DrivingSchool.Forms
 		public StudyGroupEditForm(IStudyGroupRepository repository, ICategoryRepository categoryRepository, int id)
 		{
 			InitializeComponent();
-			_repository = repository;
-			_categoryRepository = categoryRepository;
+			_repository = repository ?? throw new ArgumentNullException(nameof(repository));
+			_categoryRepository = categoryRepository ?? throw new ArgumentNullException(nameof(categoryRepository));
 			_id = id;
 		}
 
@@ -47,10 +47,21 @@ namespace DrivingSchool.Forms
 			}
 
 			int categoryId = (int)comboBoxCategory.SelectedValue;
-			var entity = StudyGroup.CreateEntity(_id, textBoxName.Text.Trim(), categoryId);
 
-			if (_id == 0) _repository.Create(entity);
-			else _repository.Update(entity);
+			if (_id == 0)
+			{
+				var entity = StudyGroup.Create(textBoxName.Text.Trim(), categoryId);
+				_repository.Create(entity);
+			}
+			else
+			{
+				var entity = _repository.ReadById(_id);
+				if (entity != null)
+				{
+					entity.Update(textBoxName.Text.Trim(), categoryId);
+					_repository.Update(entity);
+				}
+			}
 
 			DialogResult = DialogResult.OK;
 			Close();

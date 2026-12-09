@@ -12,7 +12,9 @@ namespace DrivingSchool.Forms
 
 		public InstructorEditForm(IInstructorRepository repository, int id)
 		{
-			InitializeComponent(); _repository = repository; _id = id;
+			InitializeComponent();
+			_repository = repository ?? throw new ArgumentNullException(nameof(repository));
+			_id = id;
 		}
 
 		private void InstructorEditForm_Load(object sender, EventArgs e)
@@ -22,8 +24,10 @@ namespace DrivingSchool.Forms
 				var inst = _repository.ReadById(_id);
 				if (inst != null)
 				{
-					textBoxFirstName.Text = inst.FirstName; textBoxLastName.Text = inst.LastName;
-					textBoxPhone.Text = inst.Phone; numericUpDownExperience.Value = inst.ExperienceYears;
+					textBoxFirstName.Text = inst.FirstName;
+					textBoxLastName.Text = inst.LastName;
+					textBoxPhone.Text = inst.Phone;
+					numericUpDownExperience.Value = inst.ExperiensYears;
 					Text = "Редактирование инструктора";
 				}
 			}
@@ -38,10 +42,31 @@ namespace DrivingSchool.Forms
 				return;
 			}
 
-			var entity = Instructor.CreateEntity(_id, textBoxFirstName.Text.Trim(), textBoxLastName.Text.Trim(), textBoxPhone.Text.Trim(), (int)numericUpDownExperience.Value);
-			if (_id == 0) _repository.Create(entity); else _repository.Update(entity);
+			if (_id == 0)
+			{
+				var entity = Instructor.Create(
+					textBoxFirstName.Text.Trim(),
+					textBoxLastName.Text.Trim(),
+					textBoxPhone.Text.Trim(),
+					(int)numericUpDownExperience.Value);
+				_repository.Create(entity);
+			}
+			else
+			{
+				var entity = _repository.ReadById(_id);
+				if (entity != null)
+				{
+					entity.Update(
+						textBoxFirstName.Text.Trim(),
+						textBoxLastName.Text.Trim(),
+						textBoxPhone.Text.Trim(),
+						(int)numericUpDownExperience.Value);
+					_repository.Update(entity);
+				}
+			}
 
-			DialogResult = DialogResult.OK; Close();
+			DialogResult = DialogResult.OK;
+			Close();
 		}
 	}
 }

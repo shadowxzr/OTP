@@ -1,4 +1,6 @@
-﻿
+﻿using System;
+using System.Collections.Generic;
+
 namespace DrivingSchool.Entities
 {
 	public class Lesson
@@ -9,22 +11,16 @@ namespace DrivingSchool.Entities
 		public int InstructorId { get; private set; }
 		public int GroupId { get; private set; }
 
-		public static Lesson CreateEntity(int id, DateTime date, int lessonTypeId, int instructorId, int groupId)
-		{
-			return new Lesson
-			{
-				Id = id,
-				Date = date,
-				LessonTypeId = lessonTypeId,
-				InstructorId = instructorId,
-				GroupId = groupId
-			};
-		}
+		public LessonType LessonType { get; private set; } = null!;
+		public Instructor Instructor { get; private set; } = null!;
+		public StudyGroup Group { get; private set; } = null!;
+		public ICollection<Attendance> Attendances { get; private set; } = new List<Attendance>();
+
 		protected Lesson() { }
 
-		public LessonType LessonType { get; private set; }
-		public Instructor Instructor { get; private set; }
-		public StudyGroup Group { get; private set; }
-		public ICollection<Attendance> Attendances { get; private set; } = new List<Attendance>();
+		public static Lesson Create(DateTime date, int lessonTypeId, int instructorId, int groupId)
+		{
+			return new Lesson { Date = date, LessonTypeId = lessonTypeId, InstructorId = instructorId, GroupId = groupId };
+		}
 	}
 }

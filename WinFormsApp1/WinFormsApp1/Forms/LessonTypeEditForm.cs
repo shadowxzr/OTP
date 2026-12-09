@@ -12,7 +12,9 @@ namespace DrivingSchool.Forms
 
 		public LessonTypeEditForm(ILessonTypeRepository repository, int id)
 		{
-			InitializeComponent(); _repository = repository; _id = id;
+			InitializeComponent();
+			_repository = repository ?? throw new ArgumentNullException(nameof(repository));
+			_id = id;
 		}
 
 		private void LessonTypeEditForm_Load(object sender, EventArgs e)
@@ -22,7 +24,8 @@ namespace DrivingSchool.Forms
 				var lt = _repository.ReadById(_id);
 				if (lt != null)
 				{
-					textBoxName.Text = lt.Name; checkBoxIsTheory.Checked = lt.IsTheory;
+					textBoxName.Text = lt.Name;
+					checkBoxIsTheory.Checked = lt.IsTheory;
 					Text = "Редактирование типа занятия";
 				}
 			}
@@ -33,13 +36,27 @@ namespace DrivingSchool.Forms
 		{
 			if (string.IsNullOrWhiteSpace(textBoxName.Text))
 			{
-				MessageBox.Show("Введите название!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
+				MessageBox.Show("Введите название!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
 			}
 
-			var entity = LessonType.CreateEntity(_id, textBoxName.Text.Trim(), checkBoxIsTheory.Checked);
-			if (_id == 0) _repository.Create(entity); else _repository.Update(entity);
+			if (_id == 0)
+			{
+				var entity = LessonType.Create(textBoxName.Text.Trim(), checkBoxIsTheory.Checked);
+				_repository.Create(entity);
+			}
+			else
+			{
+				var entity = _repository.ReadById(_id);
+				if (entity != null)
+				{
+					entity.Update(textBoxName.Text.Trim(), checkBoxIsTheory.Checked);
+					_repository.Update(entity);
+				}
+			}
 
-			DialogResult = DialogResult.OK; Close();
+			DialogResult = DialogResult.OK;
+			Close();
 		}
 	}
 }

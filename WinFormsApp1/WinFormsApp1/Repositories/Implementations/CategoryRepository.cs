@@ -19,15 +19,15 @@ namespace DrivingSchool.Repositories.Implementations
             _logger = logger;
         }
 
-        public void Create(Category category)
-        {
-            _logger.LogInformation("Создание категории: Name={Name}", category.Name);
-            _context.Categories.Add(category);
-            _context.SaveChanges();
-            _logger.LogInformation("Категория создана с Id={Id}", category.Id);
-        }
+		public void Create(Category category)
+		{
+			_logger.LogInformation("Создание категории: Type={Type}", category.Type);
+			_context.Categories.Add(category);
+			_context.SaveChanges();
+			_logger.LogInformation("Категория создана с Id={Id}", category.Id);
+		}
 
-        public IEnumerable<Category> ReadAll()
+		public IEnumerable<Category> ReadAll()
         {
             _logger.LogInformation("Запрос списка всех категорий");
             // AsNoTracking ускоряет чтение, если не планируем менять объекты сразу

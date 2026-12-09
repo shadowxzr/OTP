@@ -1,22 +1,29 @@
-﻿namespace DrivingSchool.Entities
+﻿using System;
+using System.Collections.Generic;
+
+namespace DrivingSchool.Entities
 {
 	public class LessonType
 	{
 		public int Id { get; private set; }
-		public string Name { get; private set; } = string.Empty;
+		public string Name { get; private set; } = null!;
 		public bool IsTheory { get; private set; }
 
-		public static LessonType CreateEntity(int id, string name, bool isTheory)
-		{
-			return new LessonType
-			{
-				Id = id,
-				Name = name ?? string.Empty,
-				IsTheory = isTheory
-			};
-		}
+		public ICollection<Lesson> Lessons { get; private set; } = new List<Lesson>();
+
 		protected LessonType() { }
 
-		public ICollection<Lesson> Lessons { get; private set; } = new List<Lesson>();
+		public static LessonType Create(string name, bool isTheory)
+		{
+			if (string.IsNullOrWhiteSpace(name)) throw new ArgumentNullException(nameof(name));
+			return new LessonType { Name = name, IsTheory = isTheory };
+		}
+
+		public void Update(string name, bool isTheory)
+		{
+			if (string.IsNullOrWhiteSpace(name)) throw new ArgumentNullException(nameof(name));
+			Name = name;
+			IsTheory = isTheory;
+		}
 	}
 }

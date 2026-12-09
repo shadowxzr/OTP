@@ -1,4 +1,6 @@
-﻿namespace DrivingSchool.Entities
+﻿using System.Collections.Generic;
+
+namespace DrivingSchool.Entities
 {
 	public class Attendance
 	{
@@ -7,19 +9,14 @@
 		public int LessonId { get; private set; }
 		public bool IsPresent { get; private set; }
 
-		public static Attendance CreateEntity(int id, int studentId, int lessonId, bool isPresent)
-		{
-			return new Attendance
-			{
-				Id = id,
-				StudentId = studentId,
-				LessonId = lessonId,
-				IsPresent = isPresent
-			};
-		}
-		protected Attendance () { }
+		public Student Student { get; private set; } = null!;
+		public Lesson Lesson { get; private set; } = null!;
 
-		public Student Student { get; private set; }
-		public Lesson Lesson { get; private set; }
+		protected Attendance() { }
+
+		public static Attendance Create(int studentId, int lessonId, bool isPresent)
+		{
+			return new Attendance { StudentId = studentId, LessonId = lessonId, IsPresent = isPresent };
+		}
 	}
 }

@@ -1,7 +1,10 @@
-﻿using System;
-using System.Windows.Forms;
-using DrivingSchool.Entities;
+﻿using DrivingSchool.Entities;
+using DrivingSchool.Entities.Enums;
+using DrivingSchool.Entities.Enums.Entities.Enums;
 using DrivingSchool.Repositories.Interfaces;
+using System;
+using System.Linq;
+using System.Windows.Forms;
 
 namespace DrivingSchool.Forms
 {
@@ -19,29 +22,55 @@ namespace DrivingSchool.Forms
 
 		private void CategoryEditForm_Load(object sender, EventArgs e)
 		{
+			// Заполняем ComboBox типами категорий (без None)
+			var categoryTypes = Enum.GetValues(typeof(CategoryType))
+				.Cast<CategoryType>()
+				.Where(t => t != CategoryType.None)
+				.ToList();
+
+			comboBoxCategoryType.DataSource = categoryTypes;
+
 			if (_id > 0)
 			{
 				var category = _repository.ReadById(_id);
 				if (category != null)
 				{
-					textBoxName.Text = category.Name;
+					comboBoxCategoryType.SelectedItem = category.Type;
 					Text = "Редактирование категории";
 				}
 			}
-			else Text = "Добавление категории";
+			else
+			{
+				Text = "Добавление категории";
+				if (categoryTypes.Count > 0)
+					comboBoxCategoryType.SelectedIndex = 0;
+			}
 		}
 
 		private void buttonSave_Click(object sender, EventArgs e)
 		{
-			if (string.IsNullOrWhiteSpace(textBoxName.Text))
+			if (comboBoxCategoryType.SelectedItem == null)
 			{
-				MessageBox.Show("Введите название!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				MessageBox.Show("Выберите тип категории!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				return;
 			}
 
-			var entity = Category.CreateEntity(_id, textBoxName.Text.Trim());
-			if (_id == 0) _repository.Create(entity);
-			else _repository.Update(entity);
+			var type = (CategoryType)comboBoxCategoryType.SelectedItem;
+
+			if (_id == 0)
+			{
+				var entity = Category.Create(type);
+				_repository.Create(entity);
+			}
+			else
+			{
+				var entity = _repository.ReadById(_id);
+				if (entity != null)
+				{
+					entity.Update(type);
+					_repository.Update(entity);
+				}
+			}
 
 			DialogResult = DialogResult.OK;
 			Close();

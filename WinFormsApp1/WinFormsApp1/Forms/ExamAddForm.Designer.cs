@@ -10,6 +10,7 @@
 		private System.Windows.Forms.Label label1, label2, label3, label4;
 		private System.Windows.Forms.Button buttonSave;
 
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing && (components != null)) components.Dispose();

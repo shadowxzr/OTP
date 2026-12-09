@@ -19,7 +19,20 @@ namespace DrivingSchool.Forms
 		}
 
 		private void CategoryListForm_Load(object sender, EventArgs e) => LoadData();
-		private void LoadData() => dataGridView.DataSource = _repository.ReadAll();
+
+		private void LoadData()
+		{
+			var categories = _repository.ReadAll();
+			// Показываем только Id и Type (без Name)
+			dataGridView.DataSource = categories;
+
+			// Скрываем лишние колонки, если EF подтянул навигационные свойства
+			foreach (DataGridViewColumn col in dataGridView.Columns)
+			{
+				if (col.Name == "StudyGroups")
+					col.Visible = false;
+			}
+		}
 
 		private void buttonAdd_Click(object sender, EventArgs e)
 		{
@@ -40,8 +53,25 @@ namespace DrivingSchool.Forms
 		{
 			if (dataGridView.CurrentRow?.DataBoundItem is Category selected)
 			{
-				_repository.Delete(selected.Id);
-				LoadData();
+				var result = MessageBox.Show(
+					$"Удалить категорию \"{selected.Type}\"?",
+					"Подтверждение",
+					MessageBoxButtons.YesNo,
+					MessageBoxIcon.Question);
+
+				if (result == DialogResult.Yes)
+				{
+					try
+					{
+						_repository.Delete(selected.Id);
+						LoadData();
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show($"Ошибка при удалении: {ex.Message}", "Ошибка",
+							MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
 			}
 		}
 	}

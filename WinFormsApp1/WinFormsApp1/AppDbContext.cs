@@ -99,7 +99,6 @@ namespace DrivingSchool.Data
 				.OnDelete(DeleteBehavior.Cascade);
 
 			// Ограничения длины строк (согласно твоей ER-диаграмме)
-			modelBuilder.Entity<Category>().Property(c => c.Name).HasMaxLength(10);
 			modelBuilder.Entity<StudyGroup>().Property(sg => sg.Name).HasMaxLength(50);
 			modelBuilder.Entity<Instructor>().Property(i => i.FirstName).HasMaxLength(50);
 			modelBuilder.Entity<Instructor>().Property(i => i.LastName).HasMaxLength(50);

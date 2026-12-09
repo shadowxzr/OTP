@@ -22,6 +22,25 @@ namespace DrivingSchool.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("testId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+                });
+
             modelBuilder.Entity("DrivingSchool.Entities.Attendance", b =>
                 {
                     b.Property<int>("Id")
@@ -46,24 +65,6 @@ namespace DrivingSchool.Migrations
                     b.HasIndex("StudentId");
 
                     b.ToTable("Attendances");
-                });
-
-            modelBuilder.Entity("DrivingSchool.Entities.Category", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Categories");
                 });
 
             modelBuilder.Entity("DrivingSchool.Entities.Exam", b =>
@@ -101,7 +102,7 @@ namespace DrivingSchool.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ExperienceYears")
+                    b.Property<int>("ExperiensYears")
                         .HasColumnType("integer");
 
                     b.Property<string>("FirstName")
@@ -340,7 +341,7 @@ namespace DrivingSchool.Migrations
 
             modelBuilder.Entity("DrivingSchool.Entities.StudyGroup", b =>
                 {
-                    b.HasOne("DrivingSchool.Entities.Category", "Category")
+                    b.HasOne("Category", "Category")
                         .WithMany("StudyGroups")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -349,7 +350,7 @@ namespace DrivingSchool.Migrations
                     b.Navigation("Category");
                 });
 
-            modelBuilder.Entity("DrivingSchool.Entities.Category", b =>
+            modelBuilder.Entity("Category", b =>
                 {
                     b.Navigation("StudyGroups");
                 });

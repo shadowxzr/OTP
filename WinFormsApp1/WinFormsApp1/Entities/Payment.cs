@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace DrivingSchool.Entities
 {
@@ -9,18 +10,14 @@ namespace DrivingSchool.Entities
 		public decimal Amount { get; private set; }
 		public DateTime PaymentDate { get; private set; }
 
-		public static Payment CreateEntity(int id, int studentId, decimal amount, DateTime paymentDate)
-		{
-			return new Payment
-			{
-				Id = id,
-				StudentId = studentId,
-				Amount = amount,
-				PaymentDate = paymentDate
-			};
-		}
+		public Student Student { get; private set; } = null!;
+
 		protected Payment() { }
 
-		public Student Student { get; private set; }
+		public static Payment Create(int studentId, decimal amount, DateTime paymentDate)
+		{
+			if (amount <= 0) throw new ArgumentException("Сумма должна быть больше нуля");
+			return new Payment { StudentId = studentId, Amount = amount, PaymentDate = paymentDate };
+		}
 	}
 }

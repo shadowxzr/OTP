@@ -1,6 +1,7 @@
-﻿using System;
+﻿using Autofac;
+using DrivingSchool.Forms.Reports;
+using System;
 using System.Windows.Forms;
-using Autofac;
 
 namespace DrivingSchool.Forms
 {
@@ -21,5 +22,10 @@ namespace DrivingSchool.Forms
 		private void ЗанятияToolStripMenuItem_Click(object sender, EventArgs e) => _scope.Resolve<LessonListForm>().ShowDialog();
 		private void ЭкзаменыToolStripMenuItem_Click(object sender, EventArgs e) => _scope.Resolve<ExamListForm>().ShowDialog();
 		private void ОплатыToolStripMenuItem_Click(object sender, EventArgs e) => _scope.Resolve<PaymentListForm>().ShowDialog();
+		private void ОтчетСправочникиToolStripMenuItem_Click(object sender, EventArgs e) => _scope.Resolve<CategoryReportForm>().ShowDialog();
+
+		private void ОтчетОперацииToolStripMenuItem_Click(object sender, EventArgs e) => _scope.Resolve<OperationsReportForm>().ShowDialog();
+
+		private void ОтчетДиаграммаToolStripMenuItem_Click(object sender, EventArgs e) => _scope.Resolve<ChartReportForm>().ShowDialog();
 	}
 }
