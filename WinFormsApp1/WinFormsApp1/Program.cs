@@ -1,8 +1,10 @@
-using System;
+п»їusing System;
 using System.Windows.Forms;
 using Autofac;
-using DrivingSchool.Infrastructure;
 using DrivingSchool.Forms;
+using DrivingSchool.Infrastructure; 
+using PdfSharpCore.Fonts;
+using Serilog;
 
 namespace DrivingSchool
 {
@@ -14,14 +16,24 @@ namespace DrivingSchool
 			Application.EnableVisualStyles();
 			Application.SetCompatibleTextRenderingDefault(false);
 
-			// 1. Создаем контейнер
-			var container = ContainerConfig.CreateContainer();
-
-			// 2. Создаем scope и получаем из него главную форму
-			using (var scope = container.BeginLifetimeScope())
+			try
 			{
-				var mainForm = scope.Resolve<MainForm>();
-				Application.Run(mainForm);
+				var container = ContainerConfig.CreateContainer();
+				using (var scope = container.BeginLifetimeScope())
+				{
+					var mainForm = scope.Resolve<MainForm>();
+					Application.Run(mainForm);
+				}
+			}
+			catch (Exception ex)
+			{
+				Log.Fatal(ex, "РљСЂРёС‚РёС‡РµСЃРєР°СЏ РѕС€РёР±РєР° РїСЂРёР»РѕР¶РµРЅРёСЏ");
+				MessageBox.Show($"РћС€РёР±РєР° Р·Р°РїСѓСЃРєР°: {ex.Message}", "РћС€РёР±РєР°",
+					MessageBoxButtons.OK, MessageBoxIcon.Error);
+			}
+			finally
+			{
+				Log.CloseAndFlush();
 			}
 		}
 	}

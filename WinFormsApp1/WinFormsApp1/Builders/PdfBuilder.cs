@@ -1,99 +1,149 @@
-﻿using System.Collections.Generic;
-using MigraDoc.DocumentObjectModel;
-using MigraDoc.DocumentObjectModel.Shapes.Charts;
-using MigraDoc.Rendering;
+﻿using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
+using SixLabors.ImageSharp;
+using SkiaSharp;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace DrivingSchool.Reports.Builders
 {
 	public class PdfBuilder
 	{
 		private readonly string _filePath;
-		private Document _document;
-		private Section _section;
+		private string _header;
+		private string _text;
+		private List<(string Title, List<string> Labels, List<double> Values)> _charts;
 
 		public PdfBuilder(string filePath)
 		{
 			_filePath = filePath;
+			_charts = new List<(string, List<string>, List<double>)>();
 		}
 
 		public PdfBuilder Create()
 		{
-			_document = new Document();
-			_document.Info.Title = "Отчет";
-
-			// Явно задаём шрифт, чтобы избежать ошибки Courier New
-			_document.Styles["Normal"].Font.Name = "Arial";
-			_document.Styles["Normal"].Font.Size = 11;
-
-			// Задаём шрифт для заголовков
-			_document.Styles["Heading1"].Font.Name = "Arial";
-			_document.Styles["Heading2"].Font.Name = "Arial";
-
-			_section = _document.AddSection();
+			QuestPDF.Settings.License = LicenseType.Community;
 			return this;
 		}
 
-		public PdfBuilder AddHeader(string text)
-		{
-			var paragraph = _section.AddParagraph();
-			paragraph.Format.Font.Bold = true;
-			paragraph.Format.Font.Name = "Arial";
-			paragraph.Format.Font.Size = 16;
-			paragraph.AddFormattedText(text);
-			return this;
-		}
-
-		public PdfBuilder AddText(string text)
-		{
-			var paragraph = _section.AddParagraph();
-			paragraph.Format.Font.Name = "Arial";
-			// ✅ ИСПРАВЛЕНО: используем AddText() вместо Add()
-			paragraph.AddText(text);
-			return this;
-		}
+		public PdfBuilder AddHeader(string text) { _header = text; return this; }
+		public PdfBuilder AddText(string text) { _text = text; return this; }
 
 		public PdfBuilder AddPieChart(string title, List<string> labels, List<double> values)
 		{
-			// Заголовок диаграммы (отдельным параграфом)
-			var titleParagraph = _section.AddParagraph();
-			titleParagraph.Format.Font.Bold = true;
-			titleParagraph.Format.Font.Name = "Arial";
-			titleParagraph.Format.Font.Size = 12;
-			titleParagraph.Format.SpaceAfter = "0.5cm";
-			titleParagraph.AddFormattedText(title);
-
-			// Создаем диаграмму
-			var chart = new Chart(ChartType.Pie2D);
-			chart.Width = "15cm";
-			chart.Height = "10cm";
-
-			// ❌ УДАЛЕНО: chart.Font.Name = "Arial"; — у Chart нет свойства Font
-
-			// Добавляем серию данных
-			var series = chart.SeriesCollection.AddSeries();
-			series.Name = title;
-			series.Add(values.ToArray());
-
-			// Добавляем подписи по осям X
-			var xSeries = chart.XValues.AddXSeries();
-			xSeries.Add(labels.ToArray());
-
-			// Настройка подписей
-			chart.XAxis.TickLabels.Format = "0";
-			chart.XAxis.TickLabels.Font.Name = "Arial";
-
-			// Добавляем диаграмму в секцию
-			_section.Add(chart);
-
+			_charts.Add((title, labels, values));
 			return this;
 		}
 
 		public void Save()
 		{
-			var renderer = new PdfDocumentRenderer();
-			renderer.Document = _document;
-			renderer.RenderDocument();
-			renderer.PdfDocument.Save(_filePath);
+			Document.Create(container =>
+			{
+				container.Page(page =>
+				{
+					page.Size(PageSizes.A4);
+					page.Margin(2, Unit.Centimetre);
+					page.DefaultTextStyle(x => x.FontSize(12));
+
+					page.Content().Column(column =>
+					{
+						column.Spacing(10);
+
+						if (!string.IsNullOrEmpty(_header))
+							column.Item().Text(_header).FontSize(16).Bold();
+
+						if (!string.IsNullOrEmpty(_text))
+							column.Item().Text(_text);
+
+						foreach (var chart in _charts)
+						{
+							column.Item().PaddingTop(10).Text(chart.Title).FontSize(14).Bold();
+
+							// Создаём PNG с диаграммой через SkiaSharp
+							var chartImage = CreatePieChartImage(chart.Labels, chart.Values, 400, 300);
+
+							column.Item().Image(chartImage);
+
+							// Легенда
+							column.Item().PaddingTop(10).Column(legend =>
+							{
+								legend.Spacing(5);
+								var total = chart.Values.Sum();
+								var colors = new[]
+								{
+									Colors.Blue.Medium, Colors.Red.Medium, Colors.Green.Medium,
+									Colors.Orange.Medium, Colors.Purple.Medium, Colors.Yellow.Medium
+								};
+
+								for (int i = 0; i < chart.Labels.Count; i++)
+								{
+									var percent = total > 0 ? chart.Values[i] / total * 100 : 0;
+									legend.Item().Text($"{chart.Labels[i]}: {chart.Values[i]:F2} ({percent:F1}%)");
+								}
+							});
+						}
+					});
+				});
+			}).GeneratePdf(_filePath);
+		}
+
+		private byte[] CreatePieChartImage(List<string> labels, List<double> values, int width, int height)
+		{
+			var info = new SKImageInfo(width, height);
+			using var surface = SKSurface.Create(info);
+			var canvas = surface.Canvas;
+			canvas.Clear(SKColors.White);
+
+			var total = values.Sum();
+			if (total <= 0) return surface.Snapshot().Encode().ToArray();
+
+			float cx = width / 2f;
+			float cy = height / 2f;
+			float radius = Math.Min(cx, cy) * 0.9f;
+
+			var colors = new[]
+			{
+				SKColors.Blue, SKColors.Red, SKColors.Green,
+				SKColors.Orange, SKColors.Purple, SKColors.Yellow
+			};
+
+			float startAngle = 0;
+			for (int i = 0; i < values.Count; i++)
+			{
+				float sweepAngle = (float)(values[i] / total * 360);
+
+				var path = new SKPath();
+				path.MoveTo(cx, cy);
+
+				int steps = Math.Max(20, (int)(sweepAngle));
+				for (int s = 0; s <= steps; s++)
+				{
+					float angle = startAngle + sweepAngle * s / steps;
+					double rad = angle * Math.PI / 180.0;
+					path.LineTo(
+						cx + radius * (float)Math.Cos(rad),
+						cy + radius * (float)Math.Sin(rad));
+				}
+
+				path.Close();
+
+				var paint = new SKPaint
+				{
+					Color = colors[i % colors.Length],
+					Style = SKPaintStyle.Fill,
+					IsAntialias = true
+				};
+
+				canvas.DrawPath(path, paint);
+				startAngle += sweepAngle;
+			}
+
+			using var image = surface.Snapshot();
+			using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+			return data.ToArray();
 		}
 	}
 }
